@@ -302,7 +302,7 @@
   </div>
 
   <div class="lock-bar hidden" id="lock-bar">
-    <span id="lock-msg">本週尚未盤點，無法新增記錄</span>
+    <span id="lock-msg">今天還沒盤點，無法新增記錄</span>
     <button class="update-btn primary" onclick="tab('stocktake')">前往盤點</button>
   </div>
 
@@ -605,7 +605,7 @@
       <div class="card-title">現金盤點</div>
       <div class="st-row"><span>系統帳面現金</span><b id="st-book">$0</b></div>
       <div class="st-row"><span>上次盤點</span><b id="st-last">－</b></div>
-      <div class="st-row"><span>本週應盤日（每週三）</span><b id="st-due">－</b></div>
+      <div class="st-row"><span>今日應盤日（每天）</span><b id="st-due">－</b></div>
 
       <hr class="divider">
 
@@ -657,7 +657,7 @@
 </div>
 
 <script>
-const APP_VERSION = '2026.11.06.1';   // 每次改版都要 +1，新版偵測靠這個字串比對
+const APP_VERSION = '2026.12.16.1';   // 每次改版都要 +1，新版偵測靠這個字串比對
 const UPDATE_CHECK_INTERVAL = 10 * 60 * 1000;
 
 const DEFAULT_PERSONS = ['琪琪','嘟姐','Wendy','姿閔','羿寧','奕妏','怡臻','老闆','阿姨','業代','麗如','明宏','雅婷','其他'];
@@ -684,7 +684,7 @@ const ACCOUNT_CATEGORIES = ['deposit', 'deposit_refund', 'staff_buy_deduct', 're
 const EXPENSE_PERSON_CATS = ['reimbursement', 'deposit_refund'];
 // 盤點相關類別（不計入任何人的個人帳戶）
 const STOCKTAKE_CATEGORIES = ['stocktake', 'stocktake_adjust'];
-const STOCKTAKE_WEEKDAY = 3;   // 每週三盤點（0=日 1=一 … 3=三）
+const STOCKTAKE_DAILY = true;  // 每天都要盤點（2026-12-16 起由每週三改為每日）
 
 const CAT_LABEL = {
   lunch: '🍱 午餐代墊',
@@ -1366,7 +1366,7 @@ function collectTransactionFromForm() {
 async function submit() {
   try {
     if (isStocktakeDue()) {
-      alert(`本週（${dueStocktakeDate()} 起）尚未完成現金盤點，請先到「盤點」頁完成對帳才能新增記錄。`);
+      alert(`今天（${dueStocktakeDate()}）還沒完成現金盤點，請先到「盤點」頁完成對帳才能新增記錄。`);
       tab('stocktake');
       return;
     }
@@ -2133,7 +2133,7 @@ function startUpdateWatch() {
   window.addEventListener('focus', checkForUpdate);
 }
 
-// ── 每週現金盤點 ──────────────────────────────────────────
+// ── 每日現金盤點 ──────────────────────────────────────────
 function stocktakeRecords() {
   return transactions.filter(t => t.category === 'stocktake')
     .slice().sort((a, b) => b.date.localeCompare(a.date));
@@ -2144,15 +2144,12 @@ function lastStocktake() {
   return list.length ? list[0] : null;
 }
 
-// 最近一個「已經到了」的週三
+// 應盤日：每天都要盤點，所以就是今天
 function dueStocktakeDate() {
-  const d = new Date();
-  const back = (d.getDay() - STOCKTAKE_WEEKDAY + 7) % 7;
-  d.setDate(d.getDate() - back);
-  return d.toLocaleDateString('sv-SE');
+  return today();
 }
 
-// 本週還沒盤點就鎖住新增
+// 今天還沒盤點就鎖住新增
 function isStocktakeDue() {
   const last = lastStocktake();
   return !last || last.date < dueStocktakeDate();
@@ -2173,12 +2170,12 @@ function renderLockState() {
     btn.disabled = due;
     btn.style.opacity = due ? '.5' : '';
     btn.style.cursor = due ? 'not-allowed' : '';
-    btn.textContent = due ? '本週尚未盤點，無法新增' : '新增記錄';
+    btn.textContent = due ? '今天尚未盤點，無法新增' : '新增記錄';
   }
   const note = document.getElementById('add-lock-note');
   if (note) {
     note.classList.toggle('hidden', !due);
-    note.textContent = `本週（${dueStocktakeDate()} 起）尚未完成現金盤點。請先到「盤點」頁對帳，完成後就能繼續記帳。`;
+    note.textContent = `今天（${dueStocktakeDate()}）還沒完成現金盤點。請先到「盤點」頁對帳，完成後就能繼續記帳。`;
   }
 }
 
