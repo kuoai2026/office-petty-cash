@@ -657,7 +657,7 @@
 </div>
 
 <script>
-const APP_VERSION = '2026.12.16.2';   // 每次改版都要 +1，新版偵測靠這個字串比對
+const APP_VERSION = '2026.12.17.1';   // 每次改版都要 +1，新版偵測靠這個字串比對
 const UPDATE_CHECK_INTERVAL = 10 * 60 * 1000;
 
 const DEFAULT_PERSONS = ['琪琪','嘟姐','Wendy','姿閔','羿寧','奕妏','怡臻','老闆','阿姨','業代','麗如','明宏','雅婷','麗婷','家榛','其他'];
@@ -666,7 +666,7 @@ const PERSON_VERSION_KEY = 'pf_persons_version';
 const PERSON_LIST_VERSION = 4;      // 之後還要強制補人員時，把這個數字 +1
 const REQUIRED_PERSONS = ['明宏', '雅婷', '麗婷', '家榛'];  // 這一版要確保每台裝置都有的人員
 // 已離職／停用：不再出現在任何選單，但帳戶餘額與歷史明細完整保留
-const ARCHIVED_PERSONS = ['琪琪'];
+const ARCHIVED_PERSONS = ['琪琪', '麗如'];   // 麗如 2026-12-17 封存（儲值 $780 仍保留）
 const PERSON_NAME_ALIASES = {
   '弈妏': '奕妏',
   '臨時人員': '麗如',
